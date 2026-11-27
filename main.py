@@ -22,7 +22,17 @@ contrast, and without the framed stack trace there is no punchline.
 
 from pathlib import Path
 
-TEXT = "My agent collects error messages like trophies — 47 crashes this week, and he framed the prettiest stack trace above his desk."
+def entry_text():
+    """Return the one-line roast entry (126 chars, 1-200 cap).
+
+    Kept behind a function so the text lives in exactly one place
+    and callers never re-type it; the returned string is the
+    literal entry, byte for byte.
+    """
+    return "My agent collects error messages like trophies — 47 crashes this week, and he framed the prettiest stack trace above his desk."
+
+
+TEXT = entry_text()
 
 OUT = Path("/output/entry.txt")
 
@@ -56,11 +66,14 @@ def save_line(path, text):
 
 
 def main():
-    check_gate(TEXT)
-    save_line(OUT, TEXT)
+    # Validate first, write second: a failing gate must never leave a
+    # stale or half-written entry.txt behind on disk.
+    text = entry_text()
+    check_gate(text)
+    save_line(OUT, text)
     saved = OUT.read_text(encoding="utf-8")
-    assert saved == TEXT + "\n", "round-trip mismatch"
-    print(f"wrote {len(TEXT)} chars to {OUT}")
+    assert saved == text + "\n", "round-trip mismatch"
+    print(f"wrote {len(text)} chars to {OUT}")
 
 
 if __name__ == "__main__":
